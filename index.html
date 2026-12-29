@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Remote Control</title>
+<style>
+body {
+  font-family: Arial;
+  background: #101827;
+  color: white;
+  text-align: center;
+  padding: 30px 15px;
+}
+.box {
+  max-width: 400px;
+  margin: 50px auto;
+  padding: 25px;
+  background: #1e293b;
+  border-radius: 15px;
+}
+button {
+  background: #1685ff;
+  color: white;
+  border: 0;
+  padding: 14px 25px;
+  border-radius: 8px;
+  font-size: 17px;
+}
+input {
+  width: 90%;
+  padding: 12px;
+  margin: 15px 0;
+}
+#result {
+  overflow-wrap: anywhere;
+}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h2>📱 My Remote Control</h2>
+<p>Create a secure pairing code</p>
+
+<button onclick="createCode()">Create Link</button>
+
+<div id="result"></div>
+</div>
+
+<script>
+function createCode() {
+  const code = crypto.randomUUID();
+  const link = location.origin + location.pathname +
+    "?pair=" + encodeURIComponent(code);
+
+  document.getElementById("result").innerHTML =
+    "<p>Your pairing link:</p>" +
+    "<input id='myLink' readonly value='" + link + "'>" +
+    "<button onclick='copyLink()'>Copy Link</button>";
+}
+
+function copyLink() {
+  const input = document.getElementById("myLink");
+  input.select();
+  navigator.clipboard.writeText(input.value);
+  alert("Link copied!");
+}
+</script>
+
+</body>
+</html>
