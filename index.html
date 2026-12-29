@@ -1,73 +1,109 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Remote Control</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remote Control Link</title>
 <style>
 body {
-  font-family: Arial;
   background: #101827;
   color: white;
+  font-family: Arial;
   text-align: center;
-  padding: 30px 15px;
+  padding: 25px;
 }
 .box {
-  max-width: 400px;
-  margin: 50px auto;
-  padding: 25px;
   background: #1e293b;
+  padding: 25px;
   border-radius: 15px;
+  max-width: 420px;
+  margin: 40px auto;
 }
 button {
   background: #1685ff;
   color: white;
-  border: 0;
-  padding: 14px 25px;
+  border: none;
+  padding: 14px;
   border-radius: 8px;
-  font-size: 17px;
+  margin: 8px;
+  font-size: 16px;
 }
 input {
-  width: 90%;
+  width: 95%;
   padding: 12px;
-  margin: 15px 0;
-}
-#result {
-  overflow-wrap: anywhere;
+  margin: 10px 0;
 }
 </style>
 </head>
 <body>
 
 <div class="box">
-<h2>📱 My Remote Control</h2>
-<p>Create a secure pairing code</p>
+<h2>📱 Remote Control</h2>
+<p>दोनों फोन को Pair करें</p>
 
-<button onclick="createCode()">Create Link</button>
+<button id="create">Create Room</button>
 
-<div id="result"></div>
+<div id="room"></div>
+<p id="status">Waiting...</p>
 </div>
 
-<script>
-function createCode() {
-  const code = crypto.randomUUID();
-  const link = location.origin + location.pathname +
-    "?pair=" + encodeURIComponent(code);
+<script type="module">
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
-  document.getElementById("result").innerHTML =
-    "<p>Your pairing link:</p>" +
-    "<input id='myLink' readonly value='" + link + "'>" +
-    "<button onclick='copyLink()'>Copy Link</button>";
-}
+import {
+ getDatabase,
+ ref,
+ set,
+ onValue
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
-function copyLink() {
-  const input = document.getElementById("myLink");
-  input.select();
-  navigator.clipboard.writeText(input.value);
-  alert("Link copied!");
+const firebaseConfig = {
+ apiKey: "AIzaSyCkVyJGhakvG3_VhQ4PpksiE4HFs5eDPGY",
+ authDomain: "remote-control-link.firebaseapp.com",
+ databaseURL: "https://remote-control-link-default-rtdb.firebaseio.com",
+ projectId: "remote-control-link",
+ storageBucket: "remote-control-link.firebasestorage.app",
+ messagingSenderId: "276824049048",
+ appId: "1:276824049048:web:0ec60056cd18d82fa357ed"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+document.getElementById("create").onclick = async () => {
+ const roomId = crypto.randomUUID();
+ await set(ref(db, "rooms/" + roomId), {
+  created: Date.now(),
+  status: "waiting"
+ });
+
+ const link = location.origin + location.pathname +
+ "?room=" + roomId;
+
+ document.getElementById("room").innerHTML =
+ `<p>Room Link</p>
+ <input id="link" readonly>
+ <button id="copy">Copy Link</button>`;
+
+ document.getElementById("link").value = link;
+
+ document.getElementById("copy").onclick = async () => {
+  await navigator.clipboard.writeText(link);
+  alert("Link copied");
+ };
+
+ document.getElementById("status").textContent =
+ "Room created. Waiting for second phone.";
+};
+
+const roomId = new URLSearchParams(location.search).get("room");
+
+if (roomId) {
+ document.getElementById("status").textContent =
+ "Room found. Waiting for connection.";
 }
 </script>
-
 </body>
 </html>
